@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Little Piece of Joy</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, Segoe UI, system-ui, sans-serif; color: #24352d; background: #f5f0e6; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 82% 8%, #f4dca8 0, transparent 28rem), linear-gradient(135deg,#f7f2e8,#e8efe7 62%,#f8f4eb); }
+    main { width: min(1120px, 94vw); margin: 0 auto; padding: 1.4rem 0 3rem; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:.35rem 0 1rem; border-bottom:1px solid #526b5528; color:#647465; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+    .brand { display:flex; align-items:center; gap:.6rem; }
+    .mark { display:grid; place-items:center; width:30px; height:30px; border-radius:10px; color:#fff8e8; background:#2c604b; font-size:1rem; }
+    .snack-tag { padding:.48rem .72rem; border:1px solid #a8b69a; border-radius:99px; color:#386346; background:#e8f0debb; letter-spacing:.08em; }
+    .hero { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.55rem 0 1.25rem; }
+    .eyebrow { color:#a46035; font-size:.72rem; font-weight:800; letter-spacing:.19em; text-transform:uppercase; }
+    h1 { max-width:690px; margin:.55rem 0 .55rem; color:#1d3b2f; font-family:Georgia,serif; font-size:clamp(2.4rem,6vw,4.2rem); font-weight:500; letter-spacing:-.055em; line-height:.98; }
+    .intro { max-width:590px; margin:0; color:#627063; font-size:.98rem; line-height:1.65; }
+    .live { flex:none; display:flex; align-items:center; gap:.5rem; padding:.6rem .78rem; border:1px solid #d2d9c8; border-radius:99px; color:#52735d; background:#ffffff9c; font-size:.78rem; }
+    .live i { width:8px; height:8px; border-radius:50%; background:#68aa78; box-shadow:0 0 0 4px #68aa7820; }
+    .game-shell { display:grid; grid-template-columns:minmax(0,1fr) 278px; gap:1rem; align-items:start; }
+    .board-card,.side-card { border:1px solid #526b5526; border-radius:20px; background:#fffdf8d9; box-shadow:0 16px 44px #33493012; }
+    .board-card { padding:1rem; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem; margin-bottom:.9rem; }
+    .stats { display:flex; align-items:center; gap:.55rem; }
+    .stat { min-width:77px; padding:.48rem .65rem; border:1px solid #e5e8df; border-radius:12px; background:#fff; }
+    .stat small { display:block; color:#899486; font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .stat strong { display:block; margin-top:.12rem; color:#244a38; font-size:.9rem; font-variant-numeric:tabular-nums; }
+    .difficulty { display:flex; gap:.35rem; padding:.28rem; border:1px solid #e3e6dc; border-radius:12px; background:#f5f6ef; }
+    .difficulty button,.shuffle { border:0; border-radius:9px; font:inherit; cursor:pointer; transition:transform .15s,background .15s,box-shadow .15s; }
+    .difficulty button { padding:.48rem .58rem; color:#687766; background:transparent; font-size:.7rem; font-weight:700; }
+    .difficulty button.active { color:#fffdf7; background:#2f654d; box-shadow:0 3px 9px #2f654d35; }
+    button:hover { transform:translateY(-1px); }
+    .shuffle { padding:.63rem .85rem; color:#fffaf0; background:#bd6843; font-size:.75rem; font-weight:800; box-shadow:0 5px 12px #bd684326; }
+    .board-stage { display:grid; place-items:center; min-height:340px; padding:1rem; border:1px solid #e4e7de; border-radius:16px; background-color:#edf0e8; background-image:radial-gradient(#9bad9827 1px,transparent 1px); background-size:16px 16px; }
+    .board { display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:3px; width:min(100%,390px); aspect-ratio:var(--ratio,4 / 7); padding:5px; border:1px solid #d7dfd1; border-radius:13px; background:#dbe5d7; box-shadow:0 10px 28px #344b3a1c; touch-action:none; }
+    .piece { min-width:0; padding:0; border:1px solid #fff9; border-radius:5px; background-image:url('/photo.jpg'); background-repeat:no-repeat; cursor:grab; box-shadow:0 2px 4px #182b2518; transition:filter .15s,transform .15s,outline .15s; }
+    .piece:active { cursor:grabbing; }
+    .piece:hover { z-index:1; filter:brightness(1.08); transform:scale(1.035); }
+    .piece.selected { z-index:2; outline:3px solid #d17a43; outline-offset:1px; transform:scale(1.045); }
+    .piece:focus-visible,.shuffle:focus-visible,.difficulty button:focus-visible { outline:3px solid #d17a43; outline-offset:2px; }
+    .message { min-height:1.25rem; margin:.7rem .2rem 0; color:#71816e; font-size:.78rem; }
+    .message.win { color:#2d7650; font-weight:800; }
+    .side-card { overflow:hidden; }
+    .photo-wrap { position:relative; padding:.7rem; background:#eee8d8; }
+    .photo-wrap img { display:block; width:100%; max-height:330px; border-radius:13px; object-fit:contain; background:#e3ddcf; }
+    .photo-label { position:absolute; left:1.15rem; bottom:1.05rem; padding:.4rem .6rem; border:1px solid #ffffffa8; border-radius:99px; color:#455c4d; background:#fffdf0e8; font-size:.65rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+    .side-copy { padding:1rem 1.05rem 1.1rem; }
+    .side-copy h2 { margin:0 0 .45rem; color:#234535; font-family:Georgia,serif; font-size:1.3rem; font-weight:500; }
+    .side-copy p { margin:0; color:#687568; font-size:.78rem; line-height:1.6; }
+    .tip { display:flex; gap:.55rem; align-items:flex-start; margin-top:.85rem; padding:.7rem; border-radius:12px; color:#596b5d; background:#eef3e8; font-size:.72rem; line-height:1.5; }
+    .tip b { color:#a46035; }
+    .finish { margin-top:.8rem; padding:.8rem; border:1px solid #b8d3bc; border-radius:13px; color:#316447; background:#edf7eb; font-size:.82rem; font-weight:800; text-align:center; }
+    .finish[hidden] { display:none; }
+    footer { display:flex; justify-content:space-between; gap:1rem; margin-top:.85rem; color:#839080; font-size:.68rem; }
+    @media(max-width:760px) { .game-shell { grid-template-columns:1fr; } .side-card { display:grid; grid-template-columns:150px 1fr; align-items:center; } .photo-wrap img { max-height:190px; } .hero { align-items:flex-start; flex-direction:column; gap:.75rem; } .toolbar { align-items:flex-start; flex-direction:column; } .board-stage { min-height:0; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar"><div class="brand"><span class="mark">✦</span> The Shared Table</div><span class="snack-tag">Plant-based snack break</span></div>
+    <section class="hero">
+      <div><div class="eyebrow">A cooperative photo puzzle</div><h1>A little piece of joy</h1><p class="intro">Put the photo together with your friends. Bring a favorite plant-based bite, take turns moving pieces, and watch the shared picture come alive.</p></div>
+      <span class="live"><i></i> Shared Portal board</span>
+    </section>
+    <section class="game-shell" aria-label="Photo jigsaw puzzle">
+      <div class="board-card">
+        <div class="toolbar">
+          <div class="stats"><div class="stat"><small>Pieces</small><strong id="pieceCount">28</strong></div><div class="stat"><small>Moves</small><strong id="moves">0</strong></div><div class="stat"><small>Time</small><strong id="timer">00:00</strong></div></div>
+          <div class="difficulty" aria-label="Puzzle difficulty"><button data-mode="easy">Picnic</button><button data-mode="classic" class="active">Supper</button><button data-mode="feast">Feast</button></div>
+          <button class="shuffle" id="shuffle">Shuffle pieces ↻</button>
+        </div>
+        <div class="board-stage"><div class="board" id="board" role="grid" aria-label="Puzzle board"></div></div>
+        <p class="message" id="message" aria-live="polite">Drag one piece onto another to swap them, or tap two pieces. Everyone in Shared view sees the same board.</p>
+        <div class="finish" id="finish" hidden>Beautifully done — the picture is whole! 🌿</div>
+      </div>
+      <aside class="side-card">
+        <div class="photo-wrap"><img src="/photo.jpg" alt="Reference photo for the puzzle"><span class="photo-label">Picture guide</span></div>
+        <div class="side-copy"><h2>Piece by piece</h2><p>Use the picture guide, swap tiles into place, and solve it together. Choose Picnic for an easy start or Feast for a bigger challenge.</p><div class="tip"><span>🥑</span><span><b>Table tip:</b> open the Shared view in Portal so your friends can take turns on one board.</span></div></div>
+      </aside>
+    </section>
+    <footer><span>Made from the photo you shared</span><span>One board · many hands</span></footer>
+  </main>
+  <script>
+    const modes = { easy: [3, 5], classic: [4, 7], feast: [5, 9] };
+    const board = document.getElementById('board');
+    const moveLabel = document.getElementById('moves');
+    const timerLabel = document.getElementById('timer');
+    const message = document.getElementById('message');
+    const finish = document.getElementById('finish');
+    let cols = 4, rows = 7, pieces = [], moves = 0, selected = null, startedAt = Date.now(), won = false;
+
+    function shuffle(values) {
+      for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [values[i], values[j]] = [values[j], values[i]];
+      }
+      return values;
+    }
+    function isSolved() { return pieces.every((piece, slot) => piece === slot); }
+    function resetStats() { moves = 0; selected = null; won = false; startedAt = Date.now(); moveLabel.textContent = '0'; finish.hidden = true; message.classList.remove('win'); }
+    function setPicturePosition(tile, pieceIndex) {
+      const x = pieceIndex % cols, y = Math.floor(pieceIndex / cols);
+      tile.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+      tile.style.backgroundPosition = `${cols === 1 ? 0 : x * 100 / (cols - 1)}% ${rows === 1 ? 0 : y * 100 / (rows - 1)}%`;
+    }
+    function render() {
+      board.innerHTML = '';
+      board.style.setProperty('--cols', cols);
+      board.style.setProperty('--ratio', `${cols} / ${rows}`);
+      document.getElementById('pieceCount').textContent = String(cols * rows);
+      pieces.forEach((pieceIndex, slot) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'piece' + (selected === slot ? ' selected' : '');
+        tile.draggable = true;
+        tile.setAttribute('role', 'gridcell');
+        tile.setAttribute('aria-label', `Piece ${pieceIndex + 1}, position ${slot + 1}`);
+        tile.dataset.slot = String(slot);
+        setPicturePosition(tile, pieceIndex);
+        tile.addEventListener('click', () => selectOrSwap(slot));
+        tile.addEventListener('dragstart', event => {
+          event.dataTransfer.setData('text/plain', String(slot));
+          event.dataTransfer.effectAllowed = 'move';
+          selected = null;
+        });
+        tile.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; });
+        tile.addEventListener('drop', event => {
+          event.preventDefault();
+          const from = Number(event.dataTransfer.getData('text/plain'));
+          if (Number.isInteger(from) && from !== slot) swap(from, slot);
+        });
+        board.appendChild(tile);
+      });
+      if (!won && isSolved()) win();
+    }
+    function selectOrSwap(slot) {
+      if (selected === null) {
+        selected = slot;
+        message.textContent = 'Piece selected — choose another piece to swap it with.';
+        render();
+      } else if (selected === slot) {
+        selected = null;
+        message.textContent = 'Choose a piece to move.';
+        render();
+      } else {
+        swap(selected, slot);
+      }
+    }
+    function swap(a, b) {
+      [pieces[a], pieces[b]] = [pieces[b], pieces[a]];
+      moves++;
+      moveLabel.textContent = String(moves);
+      selected = null;
+      message.textContent = 'Nice move — keep going together.';
+      render();
+    }
+    function win() {
+      won = true;
+      selected = null;
+      message.textContent = 'Every piece is home.';
+      message.classList.add('win');
+      finish.hidden = false;
+    }
+    function newPuzzle(mode = 'classic') {
+      [cols, rows] = modes[mode];
+      pieces = shuffle(Array.from({ length: cols * rows }, (_, i) => i));
+      if (isSolved()) [pieces[0], pieces[1]] = [pieces[1], pieces[0]];
+      resetStats();
+      message.textContent = 'Drag one piece onto another to swap them, or tap two pieces. Everyone in Shared view sees the same board.';
+      render();
+      document.querySelectorAll('[data-mode]').forEach(button => button.classList.toggle('active', button.dataset.mode === mode));
+    }
+    document.getElementById('shuffle').addEventListener('click', () => newPuzzle(document.querySelector('[data-mode].active').dataset.mode));
+    document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => newPuzzle(button.dataset.mode)));
+    setInterval(() => {
+      if (!won) {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        timerLabel.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      }
+    }, 1000);
+    newPuzzle();
+  </script>
+</body>
+</html>
